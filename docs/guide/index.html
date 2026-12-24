@@ -47,6 +47,10 @@
     </ol>
     <p>There are two windows that share one React bundle. The window label decides which component mounts. That decision lives in <code>src/main.tsx</code>.</p>
 
+    <div class="note">
+      This guide was written for an early version. File locations on this page are current; for the current structure and data flow, read <code>docs/ARCHITECTURE.md</code>. Later pages name <code>App.tsx</code> (now <code>src/dashboard/</code>), <code>indexer.rs</code> (now <code>indexer/</code> and <code>search/</code>) and commands in <code>lib.rs</code> (now <code>commands/</code> and <code>app/</code>).
+    </div>
+
     <h2>The files that matter</h2>
     <table>
       <thead>
@@ -55,16 +59,18 @@
       <tbody>
         <tr><td><code>index.html</code></td><td>The empty page. It has one <code>&lt;div id="root"&gt;</code> and loads <code>/src/main.tsx</code>.</td></tr>
         <tr><td><code>src/main.tsx</code></td><td>Reads the Tauri window label. <code>spotlight</code> mounts Spotlight. Anything else mounts the dashboard.</td></tr>
-        <tr><td><code>src/App.tsx</code></td><td>The main dashboard: meters, activity, index button, Find / Processes / Library tabs.</td></tr>
-        <tr><td><code>src/SpotlightWindow.tsx</code></td><td>The overlay search window: query, results, preview, keyboard.</td></tr>
-        <tr><td><code>src/App.css</code></td><td>All visual layout for both windows.</td></tr>
+        <tr><td><code>src/api/</code></td><td>Every command, event and type shared with Rust.</td></tr>
+        <tr><td><code>src/dashboard/Dashboard.tsx</code></td><td>The main dashboard. Its pages and the hooks that hold their state are next to it.</td></tr>
+        <tr><td><code>src/spotlight/SpotlightWindow.tsx</code></td><td>The overlay search window: query, results, preview, keyboard.</td></tr>
+        <tr><td><code>src/styles/app.css</code></td><td>All visual layout for both windows.</td></tr>
         <tr><td><code>vite.config.ts</code></td><td>Dev server on port <code>1420</code>. Ignores <code>src-tauri</code> so Rust rebuilds do not restart Vite.</td></tr>
         <tr><td><code>src-tauri/tauri.conf.json</code></td><td>Two windows: <code>main</code> and <code>spotlight</code>. Dev URL <code>http://localhost:1420</code>.</td></tr>
         <tr><td><code>src-tauri/capabilities/default.json</code></td><td>Which windows may show, hide, focus, register shortcuts, and open files.</td></tr>
         <tr><td><code>src-tauri/src/main.rs</code></td><td>The executable entry. It only calls <code>files_lib::run()</code>.</td></tr>
-        <tr><td><code>src-tauri/src/lib.rs</code></td><td>App startup, shared state, and every command React can call.</td></tr>
+        <tr><td><code>src-tauri/src/lib.rs</code></td><td>App startup and the list of commands. The commands are in <code>src-tauri/src/commands/</code>, windows, tray and shortcuts in <code>src-tauri/src/app/</code>.</td></tr>
         <tr><td><code>src-tauri/src/database.rs</code></td><td>Open SQLite, turn on WAL, create tables, create the FTS table.</td></tr>
-        <tr><td><code>src-tauri/src/indexer.rs</code></td><td>Walk folders, extract text, write chunks, search, preview, open PDFs.</td></tr>
+        <tr><td><code>src-tauri/src/indexer/</code></td><td>Walk folders, extract text, write chunks, watch for changes.</td></tr>
+        <tr><td><code>src-tauri/src/search/</code></td><td>Search and preview.</td></tr>
         <tr><td><code>src-tauri/src/activity.rs</code></td><td>Poll the foreground window and write <code>activity_events</code>.</td></tr>
       </tbody>
     </table>
@@ -97,11 +103,11 @@
     <ol class="toc">
       <li><a href="architecture.html">Architecture</a> — processes, windows, threads, and the three database connections.</li>
       <li><a href="ipc.html">Invoke and events</a> — the exact bridge, camelCase versus snake_case, every command and every event.</li>
-      <li><a href="frontend.html">UI and interfaces</a> — every TypeScript interface and every function in <code>App.tsx</code> and <code>SpotlightWindow.tsx</code>.</li>
+      <li><a href="frontend.html">UI and interfaces</a> — every TypeScript interface and every function in <code>Dashboard.tsx</code> and <code>SpotlightWindow.tsx</code>.</li>
       <li><a href="rust-shell.html">Rust shell</a> — <code>main.rs</code> and every function in <code>lib.rs</code>.</li>
       <li><a href="database.html">SQLite</a> — how the file is opened, every column, every SQL statement, who writes and who reads.</li>
       <li><a href="fts.html">FTS</a> — what the virtual table is, tokenization, <code>MATCH</code>, snippets, and why the text is stored twice.</li>
-      <li><a href="indexer.html">Indexer functions</a> — every function in <code>indexer.rs</code>, in call order.</li>
+      <li><a href="indexer.html">Indexer functions</a> — every function in <code>indexer/</code> and <code>search/</code>, in call order.</li>
       <li><a href="activity.html">Activity</a> — the poll loop and the activity table.</li>
       <li><a href="journeys.html">Data journeys</a> — startup, a keystroke, an index click, a preview, an open, a focus change. Follow the bytes.</li>
       <li><a href="extending.html">Upgrade and reuse</a> — how to call this from another project, and the gaps that will bite you if you grow it.</li>

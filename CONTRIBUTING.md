@@ -43,24 +43,30 @@ Keyword search works straight away. For AI search, choose **Turn on AI search** 
 ## How the code is organised
 
 ```
-src/                         React UI: dashboard (App.tsx), Spotlight window, Settings, onboarding
-src-tauri/src/
-  lib.rs                     Tauri commands, startup, windows, shortcut
-  indexer.rs                 Finding files, extracting text, chunking, search (FTS5 + vectors, fused with RRF)
-  embeddings/                EmbeddingGemma 2 on ONNX Runtime
-    mod.rs                   Loading, text / image / audio / video vectors
-    models.rs                Pinned model files, download with resume and SHA-256 checks
-    preprocess.rs            Image patches and audio log-mel features (ported from transformers)
-  winmedia.rs                Windows OCR, scanned PDF pages, video frames (WinRT)
-  watcher.rs                 Folder watching, incremental updates
-  settings.rs                Folders to read and skip, stored in the database
-  tray.rs                    Notification-area icon and menu
-  database.rs, activity.rs   SQLite schema and migrations, focus history
-website/                     The website (plain HTML, deployed separately)
-docs/guide/                  A longer walkthrough of the architecture
-scripts/screenshots/         Renders the real UI with sample data, for screenshots and the demo video
-scripts/video/               Scripts and records the demo video
+src/                     React UI
+  api/                   Every command, event and type shared with Rust
+  dashboard/             The main window: pages, and hooks that hold their state
+  spotlight/             The search bar that opens over other apps
+  search/                Queries, result rows and the preview, used by both windows
+  ai/ settings/ onboarding/
+  components/ lib/ styles/
+src-tauri/src/           Rust backend
+  lib.rs                 Startup and the list of commands
+  commands/              What the UI can ask for, one file per area
+  app/                   Search bar window, tray, shortcuts, background index runs
+  indexer/               Finding files, extracting text, storing passages, folder watching
+  search/                Search (FTS5 + vectors, fused with RRF) and previews
+  embeddings/            EmbeddingGemma 2 on ONNX Runtime: download, loading, vectors
+  platform/              Windows OCR, scanned PDF pages, video frames, pasting
+  database.rs settings.rs activity.rs
+website/                 The website (plain HTML, deployed separately)
+docs/ARCHITECTURE.md     How data flows through all this, and where to change what
+docs/guide/              A longer walkthrough, written for an early version
+scripts/screenshots/     Renders the real UI with sample data, for screenshots and the demo video
+scripts/video/           Scripts and records the demo video
 ```
+
+Start with [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): it follows a file and a search from the UI to the database and back.
 
 ### Website and demo video
 

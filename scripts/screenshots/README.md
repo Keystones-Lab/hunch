@@ -1,6 +1,6 @@
 # Website screenshots
 
-Renders the real `App` and `SpotlightWindow` components in a browser, with the Tauri backend replaced by sample data (`mockIPC`). The website uses these screenshots, so they always show the current UI.
+Renders the real `Dashboard` and `SpotlightWindow` components in a browser, with the Tauri backend replaced by sample data (`mockIPC`). The website uses these screenshots, so they always show the current UI.
 
 1. Start Vite: `npx vite --port 1420`
 2. Open one of these pages, at the window size shown:
