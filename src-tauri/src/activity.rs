@@ -1,8 +1,8 @@
+use crate::database::Db;
 use active_win_pos_rs::get_active_window as os_get_active_window;
 use chrono::Local;
 use rusqlite::{params, Connection, Result as SqlResult};
 use serde::Serialize;
-use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::Duration;
 use tauri::{AppHandle, Emitter};
@@ -94,7 +94,7 @@ pub fn recent_activity(conn: &Connection, limit: i64) -> SqlResult<Vec<ActivityE
 
 /// Poll the OS in the background. Skips Hunch itself so focus is never "files | files".
 /// Emits `activity-changed` only when the focused *external* window changes.
-pub fn start_tracker(app: AppHandle, db: Arc<Mutex<Connection>>) {
+pub fn start_tracker(app: AppHandle, db: Db) {
     let our_pid = std::process::id() as u64;
 
     thread::spawn(move || {
