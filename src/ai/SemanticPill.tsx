@@ -1,4 +1,5 @@
-import { needsSetup, semanticLabel, semanticTitle, type SemanticStatus } from "./useSemanticStatus";
+import type { SemanticStatus } from "../api/types";
+import { needsSetup, semanticLabel, semanticTitle } from "./status";
 
 /** Says whether results include AI meaning search. Clickable when there is something to do. */
 export function SemanticPill({ status, onClick }: { status: SemanticStatus; onClick?: () => void }) {

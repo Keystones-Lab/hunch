@@ -1,91 +1,10 @@
-import { useEffect, useState } from "react";
-import AiSearchCard from "./AiSearchCard";
-import type { AiSetup, AppInfo } from "./useAppInfo";
-import type { SemanticStatus } from "./useSemanticStatus";
-import type { Settings as SettingsValue, SettingsApi } from "./useSettings";
-
-function sameFolder(a: string, b: string) {
-  return a.replace(/[\\/]+$/, "").toLowerCase() === b.replace(/[\\/]+$/, "").toLowerCase();
-}
-
-/** The folders Hunch reads, with Add and Remove. */
-export function FolderEditor({ api }: { api: SettingsApi }) {
-  const { settings, save, addFolder } = api;
-  if (!settings) return <p className="settings-muted">Reading your settings…</p>;
-
-  async function add() {
-    if (!settings) return;
-    const folder = await addFolder();
-    if (folder && !settings.roots.some(root => sameFolder(root, folder))) {
-      await save({ ...settings, roots: [...settings.roots, folder] });
-    }
-  }
-
-  return (
-    <div className="folder-editor">
-      {settings.roots.length === 0 ? (
-        <p className="settings-muted">No folders yet. Add one so Hunch has something to read.</p>
-      ) : (
-        <ul className="folder-list">
-          {settings.roots.map(root => (
-            <li key={root}>
-              <span className="folder-path" title={root}>{root}</span>
-              <button
-                type="button"
-                className="folder-remove"
-                aria-label={`Stop reading ${root}`}
-                title="Stop reading this folder and forget its files"
-                onClick={() => void save({ ...settings, roots: settings.roots.filter(r => r !== root) })}
-              >
-                Remove
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-      <button type="button" className="btn-ghost folder-add" onClick={() => void add()}>
-        + Add a folder or drive
-      </button>
-    </div>
-  );
-}
-
-function SkipEditor({ settings, save }: { settings: SettingsValue; save: (s: SettingsValue) => Promise<void> }) {
-  const [draft, setDraft] = useState("");
-  function add() {
-    const value = draft.trim();
-    if (!value || settings.excludes.some(e => e.toLowerCase() === value.toLowerCase())) return;
-    void save({ ...settings, excludes: [...settings.excludes, value] });
-    setDraft("");
-  }
-  return (
-    <div className="skip-editor">
-      <ul className="skip-list">
-        {settings.excludes.map(name => (
-          <li key={name}>
-            <span>{name}</span>
-            <button
-              type="button"
-              aria-label={`Read ${name} folders again`}
-              onClick={() => void save({ ...settings, excludes: settings.excludes.filter(e => e !== name) })}
-            >
-              ×
-            </button>
-          </li>
-        ))}
-      </ul>
-      <form className="skip-add" onSubmit={e => { e.preventDefault(); add(); }}>
-        <input
-          value={draft}
-          onChange={e => setDraft(e.target.value)}
-          placeholder="A folder name like node_modules, or a path like D:\Games"
-          aria-label="Folder to skip"
-        />
-        <button type="submit" className="btn-ghost" disabled={!draft.trim()}>Skip it</button>
-      </form>
-    </div>
-  );
-}
+import { useEffect } from "react";
+import AiSearchCard from "../ai/AiSearchCard";
+import type { AiSetup } from "../ai/useAiSetup";
+import type { AppInfo, SemanticStatus } from "../api/types";
+import { FolderEditor } from "./FolderEditor";
+import { SkipEditor } from "./SkipEditor";
+import type { SettingsApi } from "./useSettings";
 
 function Toggle({ checked, onChange, title, detail }: { checked: boolean; onChange: (v: boolean) => void; title: string; detail: string }) {
   return (

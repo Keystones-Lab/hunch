@@ -1,5 +1,10 @@
 use rusqlite::{Connection, OptionalExtension, Result};
 use std::path::Path;
+use std::sync::{Arc, Mutex};
+
+/// The connection shared by quick reads and the activity tracker. Long work
+/// opens its own with `open_connection`.
+pub type Db = Arc<Mutex<Connection>>;
 
 pub fn open_connection(path: &Path) -> Result<Connection> {
     let conn = Connection::open(path)?;

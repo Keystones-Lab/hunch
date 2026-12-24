@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
-import { listen } from "@tauri-apps/api/event";
-import AiSearchCard from "./AiSearchCard";
-import { FolderEditor } from "./Settings";
-import type { AiSetup, AppInfo } from "./useAppInfo";
-import type { SettingsApi } from "./useSettings";
-import type { SemanticStatus } from "./useSemanticStatus";
+import AiSearchCard from "../ai/AiSearchCard";
+import type { AiSetup } from "../ai/useAiSetup";
+import { onEvent } from "../api/events";
+import type { AppInfo, SemanticStatus } from "../api/types";
+import { FolderEditor } from "../settings/FolderEditor";
+import type { SettingsApi } from "../settings/useSettings";
 
-export function Keys({ keys, size = "md" }: { keys: string[]; size?: "md" | "lg" }) {
+function Keys({ keys, size = "md" }: { keys: string[]; size?: "md" | "lg" }) {
   return (
     <span className={`keys keys-${size}`}>
       {keys.map((key, i) => (
@@ -46,7 +46,7 @@ export default function Onboarding(props: Props) {
 
   useEffect(() => {
     if (step !== 3) return;
-    const unlisten = listen("spotlight-shown", () => setTriedShortcut(true));
+    const unlisten = onEvent("spotlight-shown", () => setTriedShortcut(true));
     return () => { void unlisten.then(fn => fn()); };
   }, [step]);
 

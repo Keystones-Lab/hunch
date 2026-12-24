@@ -1,6 +1,8 @@
-import { invoke } from "@tauri-apps/api/core";
-import type { AiSetup } from "./useAppInfo";
-import { formatSize, isDownloading, needsSetup, type SemanticStatus } from "./useSemanticStatus";
+import { startSemantic } from "../api/commands";
+import type { SemanticStatus } from "../api/types";
+import { formatSize } from "../lib/format";
+import { isDownloading, needsSetup } from "./status";
+import type { AiSetup } from "./useAiSetup";
 
 interface Props {
   status: SemanticStatus & { refresh: () => void };
@@ -26,7 +28,7 @@ function Bar({ value }: { value?: number | null }) {
 export default function AiSearchCard({ status, setup }: Props) {
   const size = formatSize(status.download_size ?? 990e6);
   const retry = async () => {
-    await invoke("start_semantic");
+    await startSemantic();
     status.refresh();
   };
 

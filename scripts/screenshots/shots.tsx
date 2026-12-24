@@ -151,7 +151,7 @@ mockIPC((cmd, args) => {
 }, { shouldMockEvents: true });
 
 async function start() {
-  const { default: Root } = view === "spotlight" ? await import("../../src/SpotlightWindow") : await import("../../src/App");
+  const { default: Root } = view === "spotlight" ? await import("../../src/spotlight/SpotlightWindow") : await import("../../src/dashboard/Dashboard");
   ReactDOM.createRoot(document.getElementById("root")!).render(<React.StrictMode><Root /></React.StrictMode>);
 
   // Type the query the way a person would, so React sees it.
