@@ -3,7 +3,7 @@
 
 use rusqlite::{params, Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
-use std::path::{Component, Path};
+use std::path::{Component, Path, PathBuf};
 use std::sync::RwLock;
 
 /// Folders that are not user documents: build caches, app data and code trees.
@@ -37,6 +37,49 @@ pub const DEFAULT_EXCLUDES: &[&str] = &[
     "System Volume Information",
 ];
 
+fn user_home() -> Result<PathBuf, String> {
+    if let Ok(home) = std::env::var("USERPROFILE") {
+        return Ok(PathBuf::from(home));
+    }
+    if let Ok(home) = std::env::var("HOME") {
+        return Ok(PathBuf::from(home));
+    }
+    Err("Could not resolve user home directory".into())
+}
+
+/// Prefer real user libraries (PDFs/docs live here), not the entire profile tree.
+fn default_index_roots() -> Result<Vec<PathBuf>, String> {
+    let home = user_home()?;
+    let candidates = [
+        home.join("Documents"),
+        home.join("Desktop"),
+        home.join("Downloads"),
+        home.join("Pictures"),
+        home.join("Videos"),
+        home.join("Music"),
+        home.join("OneDrive"),
+        home.join("OneDrive - Personal"),
+    ];
+    let mut roots = Vec::new();
+    let mut seen = std::collections::HashSet::new();
+    for path in candidates {
+        if path.is_dir() {
+            let key = path.to_string_lossy().to_lowercase();
+            if seen.insert(key) {
+                roots.push(path);
+            }
+        }
+    }
+    if roots.is_empty() {
+        if home.is_dir() {
+            roots.push(home);
+        } else {
+            return Err("No indexable folders found".into());
+        }
+    }
+    Ok(roots)
+}
+
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 #[serde(default)]
 pub struct Settings {
@@ -50,7 +93,7 @@ pub struct Settings {
 impl Default for Settings {
     fn default() -> Self {
         Self {
-            roots: crate::indexer::default_index_roots()
+            roots: default_index_roots()
                 .unwrap_or_default()
                 .into_iter()
                 .map(|p| p.to_string_lossy().into_owned())
