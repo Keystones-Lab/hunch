@@ -1,5 +1,8 @@
 //! Read saved cell values locally. Never evaluate formulas or run workbook macros.
-use super::{TextChunk, LINES_PER_CHUNK, MAX_FILE_BYTES, PASSAGE_CHARS};
+use super::text::LINES_PER_CHUNK;
+use super::TextChunk;
+use crate::indexer::files::MAX_FILE_BYTES;
+use crate::indexer::passages::PASSAGE_CHARS;
 use calamine::{open_workbook_auto, Data, Reader, SheetType, SheetVisible, Sheets};
 
 pub(super) fn extract(path: &str) -> Result<Vec<TextChunk>, String> {

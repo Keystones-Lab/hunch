@@ -1,16 +1,15 @@
 import { useEffect, useRef, useState } from "react";
-import { invoke } from "@tauri-apps/api/core";
-import { listen } from "@tauri-apps/api/event";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
-import "./App.css";
+import { useSemanticStatus } from "../ai/useSemanticStatus";
+import * as api from "../api/commands";
+import { onEvent } from "../api/events";
+import type { SearchHit, SpotlightMode } from "../api/types";
+import { Icon } from "../components/Icon";
+import { fileKind } from "../lib/fileKind";
+import { ResultRow } from "../search/ResultRow";
+import { useFileSearch } from "../search/useFileSearch";
+import "../styles/app.css";
 
-import { useFileSearch, type SearchHit } from "./useFileSearch";
-import { Icon } from "./icons";
-import { ResultRow } from "./Preview";
-import { fileKind } from "./fileKind";
-import { useSemanticStatus } from "./useSemanticStatus";
-
-/** The search bar: only an input until there is something to show, then a short list under it. */
 /** A result pastes as its passage's text, unless it is a whole file: a filename
  * match, or a picture, recording or video, whose "passage" is only its name. */
 function pastesAsText(hit: SearchHit) {
@@ -18,12 +17,13 @@ function pastesAsText(hit: SearchHit) {
   return hit.chunk_id != null && kind !== "image" && kind !== "audio" && kind !== "video";
 }
 
+/** The search bar: only an input until there is something to show, then a short list under it. */
 export default function SpotlightWindow() {
   const [query, setQuery] = useState("");
   /** The app Spotlight opened over, which paste mode pastes into; null over Hunch. */
   const [target, setTarget] = useState<string | null>(null);
   /** "paste" when opened with the paste shortcut: Enter pastes instead of opening. */
-  const [mode, setMode] = useState<"search" | "paste">("search");
+  const [mode, setMode] = useState<SpotlightMode>("search");
   const [revision, setRevision] = useState(0);
   const { hits, searching, stale, error } = useFileSearch(query, revision);
   const [active, setActive] = useState(0);
@@ -34,7 +34,7 @@ export default function SpotlightWindow() {
   const resultList = useRef<HTMLUListElement>(null);
   async function hide() {
     try {
-      await invoke("hide_spotlight");
+      await api.hideSpotlight();
     } catch (error) {
       console.error(error);
     }
@@ -52,10 +52,7 @@ export default function SpotlightWindow() {
   async function openHit(hit: SearchHit) {
     setOpenError(null);
     try {
-      await invoke("open_path", {
-        path: hit.path,
-        pageNumber: hit.page_number,
-      });
+      await api.openPath(hit.path, hit.page_number);
       await hide();
     } catch (error) {
       console.error(error);
@@ -66,7 +63,7 @@ export default function SpotlightWindow() {
   async function pasteHit(hit: SearchHit, kind: "text" | "file") {
     setOpenError(null);
     try {
-      await invoke("paste_hit", { kind, chunkId: hit.chunk_id, path: hit.path });
+      await api.pasteHit(hit, kind);
     } catch (error) {
       console.error(error);
       setOpenError(String(error));
@@ -78,9 +75,9 @@ export default function SpotlightWindow() {
     document.body.classList.add("spotlight-root");
     window.setTimeout(() => inputRef.current?.focus(), 40);
 
-    const unlisten = listen<{ target: string | null; mode: "search" | "paste" }>("spotlight-shown", (event) => {
-      setTarget(event.payload?.target ?? null);
-      setMode(event.payload?.mode ?? "search");
+    const unlisten = onEvent("spotlight-shown", (shown) => {
+      setTarget(shown?.target ?? null);
+      setMode(shown?.mode ?? "search");
       setActive(0);
       setRevision(r => r + 1);
       setOpenError(null);
@@ -100,7 +97,7 @@ export default function SpotlightWindow() {
     const element = panel.current;
     if (!element) return;
     const observer = new ResizeObserver(() => {
-      void invoke("resize_spotlight", { height: Math.ceil(element.getBoundingClientRect().height) });
+      void api.resizeSpotlight(Math.ceil(element.getBoundingClientRect().height));
     });
     observer.observe(element);
     return () => observer.disconnect();
