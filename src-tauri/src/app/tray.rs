@@ -2,6 +2,10 @@
 //! Closing the window keeps Hunch running here, so the shortcut and the folder
 //! watcher keep working.
 
+use super::index_jobs::emit_index_state;
+use super::spotlight::{self, SpotlightMode};
+use crate::indexer::PAUSED;
+use std::sync::atomic::Ordering;
 use std::sync::Mutex;
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
@@ -44,12 +48,12 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
         .menu(&menu)
         .show_menu_on_left_click(false)
         .on_menu_event(|app, event| match event.id().as_ref() {
-            "search" => crate::show_spotlight(app),
+            "search" => spotlight::show(app, SpotlightMode::Search),
             "open" => show_main(app),
             "pause" => {
-                let paused = !crate::indexer::PAUSED.load(std::sync::atomic::Ordering::SeqCst);
-                crate::indexer::PAUSED.store(paused, std::sync::atomic::Ordering::SeqCst);
-                crate::announce_index_state(app);
+                let paused = !PAUSED.load(Ordering::SeqCst);
+                PAUSED.store(paused, Ordering::SeqCst);
+                emit_index_state(app);
             }
             "settings" => {
                 show_main(app);
