@@ -125,8 +125,9 @@ Each is free and takes 10–20 minutes. They are where people looking for a tool
 |---|---|
 | **AlternativeTo** | Hunch as an alternative to Everything, Windows Search, Copernic, DocFetcher, AnyTXT, Windows Recall |
 | **winget** | See below |
-| **Scoop** (extras bucket) | A manifest PR to `ScoopInstaller/Extras` |
-| **awesome lists** | `awesome-tauri` (Applications), `awesome-rust` (Applications), `awesome-windows`, `awesome-local-ai`, `awesome-gemma`. One PR each, one line, follow each list's format. |
+| **Scoop** (extras bucket) | A manifest PR to `ScoopInstaller/Extras`. Wants about 100 stars or 50 forks first. |
+| **awesome lists, now** | `msb-msb/awesome-local-ai` and `chrysler-stone/awesome-tauri-apps`: no star minimum. One PR each, one line, follow each list's format. |
+| **awesome lists, at 50 stars** | `rust-unofficial/awesome-rust`, and `0PandaDEV/awesome-windows` (its README says 100). `tauri-apps/awesome-tauri` no longer takes applications. |
 | **Microsoft Store** | `docs/MICROSOFT_STORE.md` |
 | **Softpedia, MajorGeeks, Neowin forum** | Windows download sites; Softpedia lists open-source apps for free |
 | **SaaSHub, OpenAlternative.co, Uneed** | Directories that link to open-source tools |
